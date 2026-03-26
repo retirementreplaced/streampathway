@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income Stream Pathway Selector — Retirement Replaced</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #2EA5A7;
+    --teal-light: #E8F6F6;
+    --coral: #F07864;
+    --navy: #1A1A2E;
+    --yellow: #FFD600;
+    --white: #FFFFFF;
+    --gray: #6B7280;
+    --gray-light: #F3F4F6;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .quiz-wrap {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .brand-label {
+    display: inline-block;
+    background: var(--coral);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    color: white;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .header h1 span { color: var(--teal); }
+  .header p {
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px;
+    height: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--coral));
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-label {
+    text-align: right;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 36px 32px;
+    animation: fadeUp 0.4s 0.15s ease both;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+  }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: clamp(17px, 2.5vw, 21px);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+  .question-sub {
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 2px solid #E5E7EB;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
+  }
+  .option-btn:hover {
+    border-color: var(--teal);
+    background: var(--teal-light);
+    transform: translateX(4px);
+  }
+  .option-btn.selected {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .option-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #D1D5DB;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .option-btn.selected .option-dot,
+  .option-btn:hover .option-dot {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .option-dot::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .option-btn.selected .option-dot::after,
+  .option-btn:hover .option-dot::after { opacity: 1; }
+
+  .option-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+  .option-sub {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 2px;
+  }
+
+  .next-btn {
+    margin-top: 24px;
+    width: 100%;
+    padding: 16px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+  }
+  .next-btn.visible { display: block; }
+  .next-btn:hover {
+    background: #259799;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(46,165,167,0.35);
+  }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .result-title {
+    font-size: clamp(22px, 3.5vw, 28px);
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .result-desc {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  .result-details { margin-bottom: 24px; }
+  .detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gray);
+    margin-bottom: 2px;
+  }
+  .detail-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+
+  .first-move {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .first-move-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+  .first-move-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.6;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta-primary {
+    padding: 15px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+  }
+  .cta-primary:hover {
+    background: #259799;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(46,165,167,0.3);
+  }
+  .cta-secondary {
+    padding: 14px;
+    background: transparent;
+    color: var(--gray);
+    border: 2px solid #E5E7EB;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .cta-secondary:hover {
+    border-color: var(--coral);
+    color: var(--coral);
+  }
+
+  .other-paths {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #E5E7EB;
+  }
+  .other-paths-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .path-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .path-chip {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide-in {
+    animation: fadeUp 0.35s ease both;
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-wrap">
+  <div class="header">
+    <div class="brand-label">Retirement Replaced</div>
+    <h1>Find Your <span>Income Stream</span> Pathway</h1>
+    <p>Answer 4 quick questions. Get your personalized starting point — right now.</p>
+  </div>
+
+  <div class="progress-label" id="progressLabel">Question 1 of 4</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width: 25%"></div>
+  </div>
+
+  <div class="card" id="quizCard"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    num: "Question 1",
+    text: "What's your financial situation right now?",
+    sub: "Be honest — this is just for you. There's no wrong answer.",
+    options: [
+      { label: "I have debt and need income fast", sub: "Bills aren't waiting and neither am I", value: "FFT", icon: "🔴" },
+      { label: "I'm stable but want more monthly income", sub: "W-2 isn't cutting it for the future I want", value: "SHS", icon: "🟡" },
+      { label: "I have some capital I'm ready to put to work", sub: "I want my money earning — not just sitting", value: "ABI", icon: "🟢" },
+      { label: "I'm thinking long-term — building something real", sub: "I want a business, a brand, an asset", value: "BB", icon: "🔵" }
+    ]
+  },
+  {
+    num: "Question 2",
+    text: "How much time can you commit each week right now?",
+    sub: "Be realistic — not aspirational. Where are you today?",
+    options: [
+      { label: "Under 5 hours", sub: "My schedule is packed — I need efficiency", value: "FFT", icon: "⏱️" },
+      { label: "5–10 hours", sub: "I can carve out evenings and weekends", value: "SHS", icon: "📅" },
+      { label: "10–20 hours", sub: "I'm serious and ready to put in the work", value: "ABI", icon: "💪" },
+      { label: "20+ hours", sub: "This is a priority — I'm all in", value: "BB", icon: "🚀" }
+    ]
+  },
+  {
+    num: "Question 3",
+    text: "What do you have more of to start with?",
+    sub: "Most people lean one way. Pick your strongest starting point.",
+    options: [
+      { label: "Skills and expertise", sub: "I know things people would pay for", value: "SHS", icon: "🧠" },
+      { label: "Capital or assets", sub: "I have money or assets ready to deploy", value: "ABI", icon: "💰" },
+      { label: "Time and hustle", sub: "I'll outwork my way into income", value: "FFT", icon: "⚡" },
+      { label: "A business idea or vision", sub: "I know what I want to build", value: "BB", icon: "💡" }
+    ]
+  },
+  {
+    num: "Question 4",
+    text: "What does success look like in the next 6 months?",
+    sub: "Pick the outcome that feels most urgent and real right now.",
+    options: [
+      { label: "Debt paid down, breathing room restored", sub: "$500–$2,000/month to start feeling relief", value: "FFT", icon: "🏁" },
+      { label: "A consistent side income stream", sub: "$3,000–$5,000/month on my own terms", value: "SHS", icon: "📈" },
+      { label: "Assets generating passive cash flow", sub: "$800–$2,000+ per asset per month", value: "ABI", icon: "🏠" },
+      { label: "A business that can replace my W-2", sub: "Longer runway, bigger ceiling", value: "BB", icon: "🏗️" }
+    ]
+  }
+];
+
+const pathways = {
+  FFT: {
+    emoji: "🔴",
+    badge: "Foundation Fast-Track",
+    badgeBg: "#FEE2E2",
+    badgeColor: "#991B1B",
+    title: "Your Pathway: Foundation Fast-Track",
+    desc: "You need income now — and this pathway is built for exactly that. Foundation Fast-Track is for people who don't have the luxury of a long runway. You're eliminating debt, building cash flow, and creating breathing room. Fast-start income streams, credit foundation, and financial momentum — that's what this pathway delivers.",
+    income: "$500–$2,000/month in 90 days",
+    timeline: "Results within 30–90 days",
+    examples: "Mobile notary, credit services, reselling, delivery",
+    move: "Your first move is to calculate your Debt Elimination Number — the exact monthly income needed to start gaining ground. Then pick one fast-start stream and commit to it for 6 months minimum."
+  },
+  SHS: {
+    emoji: "🟡",
+    badge: "Side Hustle to Scale",
+    badgeBg: "#FEF9C3",
+    badgeColor: "#854D0E",
+    title: "Your Pathway: Side Hustle to Scale",
+    desc: "You have expertise, skills, or knowledge that people will pay for — and this pathway helps you package it into consistent monthly income. Side Hustle to Scale is for people who don't need to start from scratch. You have what's needed. We build the structure, the pricing, and the clients around what you already know.",
+    income: "$3,000–$5,000/month in 5–10 hrs/week",
+    timeline: "First clients within 30–60 days",
+    examples: "Consulting, coaching, tutoring, freelancing",
+    move: "Your first move is to identify your premium-priced skill — the one thing you could charge $100+/hour for right now. Then define your first offer and name your price."
+  },
+  ABI: {
+    emoji: "🟢",
+    badge: "Asset-Based Income",
+    badgeBg: "#DCFCE7",
+    badgeColor: "#166534",
+    title: "Your Pathway: Asset-Based Income",
+    desc: "You're ready to stop trading time for money and start deploying assets that work while you sleep. Asset-Based Income is for people with capital, property, equipment, or access to resources that can generate monthly cash flow. You're building income streams that don't require your presence every time they earn.",
+    income: "$800–$2,000+ per asset per month (net)",
+    timeline: "First income within 30–90 days of setup",
+    examples: "Private car rental, equipment rental, vending, shared housing",
+    move: "Your first move is to inventory what you already have or can access. Then run the ROI calculation on your top asset option before you commit a dollar."
+  },
+  BB: {
+    emoji: "🔵",
+    badge: "Business Building",
+    badgeBg: "#DBEAFE",
+    badgeColor: "#1E40AF",
+    title: "Your Pathway: Business Building",
+    desc: "You're thinking bigger — a brand, a business, something that compounds over time. Business Building is for people with a longer runway and a real vision. The income ceiling is uncapped but the timeline is honest: 6–18 months to meaningful revenue. You're not looking for quick wins. You're building something that lasts.",
+    income: "Uncapped — depends on model and execution",
+    timeline: "6–18 month runway to meaningful revenue",
+    examples: "Online business, service brand, affiliate, coaching brand",
+    move: "Your first move is to commit to your business model — not explore five of them. Pick one and spend your first 30 days validating your first offer with real people."
+  }
+};
+
+let answers = [];
+let currentQ = 0;
+
+function getResult() {
+  const counts = { FFT: 0, SHS: 0, ABI: 0, BB: 0 };
+  answers.forEach(v => counts[v]++);
+  return Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+}
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  const card = document.getElementById('quizCard');
+  card.innerHTML = `
+    <div class="slide-in">
+      <div class="question-num">${q.num}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="question-sub">${q.sub}</div>
+      <div class="options" id="optionsWrap">
+        ${q.options.map((o) => `
+          <button class="option-btn" onclick="selectOption(this, '${o.value}', ${idx})">
+            <div class="option-dot"></div>
+            <div class="option-content">
+              <div class="option-label">${o.icon} ${o.label}</div>
+              <div class="option-sub">${o.sub}</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+        ${idx < questions.length - 1 ? 'Next Question →' : 'Show My Pathway →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectOption(btn, value, qIdx) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[qIdx] = value;
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    document.getElementById('progressFill').style.width = (25 + currentQ * 25) + '%';
+    document.getElementById('progressLabel').textContent = `Question ${currentQ + 1} of 4`;
+    renderQuestion(currentQ);
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const key = getResult();
+  const p = pathways[key];
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'Your pathway is ready ✓';
+
+  const otherPaths = Object.entries(pathways).filter(([k]) => k !== key);
+
+  document.getElementById('quizCard').innerHTML = `
+    <div class="slide-in">
+      <div class="result-header">
+        <div class="result-badge" style="background:${p.badgeBg}; color:${p.badgeColor}">
+          ${p.emoji} ${p.badge}
+        </div>
+        <div class="result-title">${p.title}</div>
+        <div class="result-desc">${p.desc}</div>
+      </div>
+      <div class="result-details">
+        <div class="detail-row">
+          <div class="detail-icon" style="background:#E8F6F6">💰</div>
+          <div>
+            <div class="detail-label">Income Target</div>
+            <div class="detail-value">${p.income}</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-icon" style="background:#FEF9C3">📅</div>
+          <div>
+            <div class="detail-label">Timeline</div>
+            <div class="detail-value">${p.timeline}</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-icon" style="background:#F3F4F6">⚡</div>
+          <div>
+            <div class="detail-label">Example Streams</div>
+            <div class="detail-value">${p.examples}</div>
+          </div>
+        </div>
+      </div>
+      <div class="first-move">
+        <div class="first-move-label">⚡ Your First Move</div>
+        <div class="first-move-text">${p.move}</div>
+      </div>
+      <div class="cta-row">
+        <a class="cta-primary" href="https://www.skool.com/retirement-replaced-7419/plans" target="_blank">
+          Start Your ${p.badge} Pathway →
+        </a>
+        <button class="cta-secondary" onclick="restart()">← Retake the Quiz</button>
+      </div>
+      <div class="other-paths">
+        <div class="other-paths-label">Explore other pathways</div>
+        <div class="path-chips">
+          ${otherPaths.map(([k, v]) => `
+            <button class="path-chip"
+              style="background:${v.badgeBg}; color:${v.badgeColor}; border-color:${v.badgeBg}"
+              onclick="peekPath('${k}')">
+              ${v.emoji} ${v.badge}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function peekPath(key) {
+  const p = pathways[key];
+  document.getElementById('quizCard').innerHTML = `
+    <div class="slide-in">
+      <div class="result-header">
+        <div class="result-badge" style="background:${p.badgeBg}; color:${p.badgeColor}">
+          ${p.emoji} ${p.badge}
+        </div>
+        <div class="result-title">${p.title}</div>
+        <div class="result-desc">${p.desc}</div>
+      </div>
+      <div class="result-details">
+        <div class="detail-row">
+          <div class="detail-icon" style="background:#E8F6F6">💰</div>
+          <div>
+            <div class="detail-label">Income Target</div>
+            <div class="detail-value">${p.income}</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-icon" style="background:#FEF9C3">📅</div>
+          <div>
+            <div class="detail-label">Timeline</div>
+            <div class="detail-value">${p.timeline}</div>
+          </div>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="cta-primary" href="https://www.skool.com/retirement-replaced-7419/plans" target="_blank">
+          Explore ${p.badge} →
+        </a>
+        <button class="cta-secondary" onclick="restart()">← Retake the Quiz</button>
+      </div>
+    </div>
+  `;
+}
+
+function restart() {
+  answers = [];
+  currentQ = 0;
+  document.getElementById('progressFill').style.width = '25%';
+  document.getElementById('progressLabel').textContent = 'Question 1 of 4';
+  renderQuestion(0);
+}
+
+renderQuestion(0);
+</script>
+</body>
+</html>
